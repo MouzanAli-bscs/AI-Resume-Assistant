@@ -153,36 +153,15 @@ prompts = {
 # SIDEBAR
 # ==========================================
 
+try:
+    api_key = str(st.secrets.get("GROQ_API_KEY", "")).strip()
+except Exception:
+    api_key = ""
+
 with st.sidebar:
 
     st.title("🚀 Resume AI")
     st.caption("Your intelligent career companion")
-
-    st.subheader("⚙️ Configuration")
-
-    api_key = st.text_input(
-        "Enter your Groq API Key",
-        type="password",
-        placeholder="gsk_..."
-    )
-
-    if not api_key:
-        try:
-            api_key = st.secrets.get(
-                "GROQ_API_KEY", ""
-            )
-        except Exception:
-            api_key = ""
-
-    if api_key:
-        st.success("API key configured")
-    else:
-        st.warning("Please enter your API key")
-
-    st.markdown(
-        "[🔑 Get Groq API Key]"
-        "(https://console.groq.com/keys)"
-    )
 
     model = st.selectbox(
         "AI Model",
@@ -198,11 +177,6 @@ with st.sidebar:
     )
 
     st.divider()
-
-    tool = st.radio(
-        "Career Tools",
-        list(prompts) + ["💬 AI Career Chat"]
-    )
 
     if st.button("🗑️ Clear Results"):
         st.session_state.results = {}
@@ -226,6 +200,48 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+# ==========================================
+# TOP CAREER NAVIGATION
+# ==========================================
+
+st.html("""
+<style>
+[data-testid="stSegmentedControl"] {
+    background: #1e293b;
+    padding: 12px;
+    border: 1px solid #374151;
+    border-radius: 15px;
+}
+[data-testid="stSegmentedControl"] button {
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 10px;
+    font-weight: 600;
+}
+[data-testid="stSegmentedControl"] button:hover {
+    background: #4c1d95;
+    color: white;
+}
+[data-testid="stSegmentedControl"] button[aria-pressed="true"] {
+    background: linear-gradient(90deg, #6366f1, #9333ea) !important;
+    color: white !important;
+    border-color: #8b5cf6 !important;
+}
+</style>
+""")
+
+st.subheader("🧰 Career Tools")
+tool = st.segmented_control(
+    "Select Career Tool",
+    options=list(prompts) + ["💬 AI Career Chat"],
+    default="📊 Resume Analysis",
+    selection_mode="single",
+    label_visibility="collapsed",
+    key="career_navigation"
+) or "📊 Resume Analysis"
+
+st.divider()
+
 features = [
     (
         "📊 Smart Analysis",
@@ -244,14 +260,13 @@ features = [
 for col, (title, desc) in zip(
     st.columns(3), features
 ):
-    col.markdown(
+    col.html(
         f"""
         <div class="tile">
             <h3>{title}</h3>
             <p>{desc}</p>
         </div>
-        """,
-        unsafe_allow_html=True
+        """
     )
 
 # ==========================================
@@ -408,7 +423,7 @@ def validate():
     if not api_key.strip():
 
         st.error(
-            "Please enter your Groq API key."
+            "AI service is not configured. Please contact the app administrator."
         )
 
         return False
