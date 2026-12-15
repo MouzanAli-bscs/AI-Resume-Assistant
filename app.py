@@ -732,7 +732,7 @@ def show_score(data):
         color = "#ef4444"
         message = "Consider restructuring your resume."
 
-    st.markdown(f"""
+   st.html(f"""
     <div style="
         background: linear-gradient(
             135deg, #1e293b, #24183f
@@ -797,7 +797,7 @@ def show_score(data):
         </p>
 
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
     st.caption(
         "AI-estimated resume quality based on "
