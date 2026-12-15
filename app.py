@@ -732,7 +732,7 @@ def show_score(data):
         color = "#ef4444"
         message = "Consider restructuring your resume."
 
-   st.html(f"""
+    st.html(f"""
     <div style="
         background: linear-gradient(
             135deg, #1e293b, #24183f
